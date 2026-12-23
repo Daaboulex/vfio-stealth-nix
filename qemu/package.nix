@@ -67,6 +67,7 @@ let
     tarballHashes = {
       "11.0.3" = "sha256-2l/P/DJ2KCBWi4KO1DCnKIZNNNULbS8wNYWXdgy7BSM=";
       "11.1.3" = "sha256-WoKJx5QNx304c8gabCm6Ov4URvydNud/oWWM2+y4SyI=";
+      "11.2.0" = "sha256-uq5urEptvv+v8ZTiPw/n9yUUSABxuy0PDptww7Sq3tU=";
     }
     // lib.optionalAttrs (probe != null) { ${probe.version} = probe.hash; };
   };
