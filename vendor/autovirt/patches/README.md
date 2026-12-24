@@ -1,113 +1,107 @@
 ## 📖 Manual Development
 
 <details>
-<summary>Expand for more...</summary>
-
-
-
-
+<summary>QEMU</summary>
 
 ---
 
-
-
-
-
-## QEMU
-
 #### clone
-```sh
-git clone --depth=1 --branch "v11.0.2" "https://github.com/qemu/qemu.git"
-```
-
-#### diff
-```sh
-git add .
-
-git diff HEAD > "v11.0.2.patch"
+```bash
+git clone --depth=1 --branch "v11.2.0" "https://github.com/qemu/qemu.git"
 ```
 
 #### patch
-```sh
-git apply < "v11.0.2.patch"
+```bash
+git apply < "v11.2.0.patch"
+```
+
+#### diff
+```bash
+git add . && git diff HEAD -- ':!v11.2.0.patch' > "v11.2.0.patch"
 ```
 
 #### (re)build & install
-```sh
+```bash
 sudo ninja -C build install
 ```
 
+---
+
+</details>
 
 
+
+
+
+
+
+<details>
+<summary>EDK2</summary>
 
 ---
 
-
-
-
-
-## EDK2
-
 #### clone
-```sh
-git clone --depth=1 --branch "edk2-stable202605" "https://github.com/tianocore/edk2.git"
+```bash
+git clone --depth=1 --branch "edk2-stable202611" "https://github.com/tianocore/edk2.git"
 ```
 
-#### diff
-```sh
-git diff HEAD > "edk2-stable202605.patch"
+#### Initialize Submodules
+```bash
+git submodule update --init --depth=1 --jobs="$(nproc)"
 ```
 
 #### patch
-```sh
-git apply < "edk2-stable202605.patch"
+```bash
+git apply < "edk2-stable202611.patch"
 ```
 
-
-
-
+#### diff
+```bash
+git add . && git diff HEAD -- ':!edk2-stable202611.patch' > "edk2-stable202611.patch"
+```
 
 ---
 
+</details>
 
 
 
 
-## LIBTPMS
+
+
+
+
+
+<details>
+<summary>LIBTPMS</summary>
+
+---
 
 #### clone
-```sh
-git clone --depth=1 --branch "v0.10.2" "https://github.com/stefanberger/libtpms.git"
-```
-
-#### diff
-```sh
-git add .
-
-git diff HEAD > "v0.10.2.patch"
+```bash
+git clone --depth=1 --branch "v0.10.3" "https://github.com/stefanberger/libtpms.git"
 ```
 
 #### patch
-```sh
-git apply < "v0.10.2.patch"
+```bash
+git apply < "v0.10.3.patch"
+```
+
+#### diff
+```bash
+git add . && git diff HEAD -- ':!v0.10.3.patch' > "v0.10.3.patch"
 ```
 
 #### building
-```sh
-autoreconf -i
-./configure
-make -j"$(nproc)"
+```bash
+autoreconf -i && ./configure --without-tpm1 --disable-static && make -j"$(nproc)"
 ```
 
 #### cleanup
-```sh
-make clean
-make distclean
+```bash
+make clean && make distclean
 ```
 
-
-
-
-
-
 ---
+
+</details>

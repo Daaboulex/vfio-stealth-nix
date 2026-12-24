@@ -87,9 +87,9 @@ Added here, not from AutoVirt:
 | TCG platform firmware profile | OVMF follows revision 105. It logs its firmware volumes as EV_EFI_PLATFORM_FIRMWARE_BLOB2 with their names, instead of bare blobs at OVMF's fixed addresses | [ovmf/post-patch.nix](../ovmf/post-patch.nix) |
 | Boot logo and BGRT | removed from OVMF | [ovmf/post-patch.nix](../ovmf/post-patch.nix) |
 
-AutoVirt also ships two ACPI tables, `fake_battery.dsl` and
-`spoofed_devices.dsl`. [acpi/](../acpi) has this repository's own versions of
-them, and a change to AutoVirt's copies does not reach them. In these versions,
+AutoVirt shipped two ACPI tables, `fake_battery.dsl` and
+`spoofed_devices.dsl`, and has since removed them. [acpi/](../acpi) has this
+repository's own versions of them. In these versions,
 the OEM fields come from `acpiOem`. The battery reports a model, a maker and
 `acpiSsdt.batterySerial`. The embedded controller is replaced by a voltage
 regulator device, because q35 does not decode its I/O ports. The fan speed and
