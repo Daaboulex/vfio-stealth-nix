@@ -43,6 +43,18 @@ runCommand "update-gap-contract" { } ''
   [ "$(watch_verdict gone 404)" = "still-gone" ]
   [ "$(watch_verdict live 000)" = "transient" ]
   [ "$(watch_verdict gone 503)" = "transient" ]
-  echo "update-gap-contract: all 21 cases passed"
+  curl() {
+    printf '%s\n' "$@" >"$fake/curl-args"
+    echo 200
+  }
+  GH_TOKEN=probe
+  [ "$(fetch_code "$fake/out" https://api.github.com/repos/a/b)" = "200" ]
+  [ "$(grep -cx 'Authorization: Bearer probe' "$fake/curl-args")" = "1" ]
+  [ "$(fetch_code "$fake/out" https://raw.githubusercontent.com/a/b/c)" = "200" ]
+  [ "$(grep -c Authorization "$fake/curl-args")" = "0" ]
+  unset GH_TOKEN
+  [ "$(fetch_code "$fake/out" https://api.github.com/repos/a/b)" = "200" ]
+  [ "$(grep -c Authorization "$fake/curl-args")" = "0" ]
+  echo "update-gap-contract: all 27 cases passed"
   touch $out
 ''

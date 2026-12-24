@@ -8,6 +8,14 @@ log() { echo "==> $*" >&2; }
 warn() { echo "::warning::$*" >&2; }
 err() { echo "::error::$*" >&2; }
 
+fetch_code() {
+  local out="$1" url="$2" auth=()
+  case "$url" in
+  https://api.github.com/*) [ -z "${GH_TOKEN:-}" ] || auth=(-H "Authorization: Bearer ${GH_TOKEN}") ;;
+  esac
+  curl -sL "${auth[@]}" -o "$out" -w '%{http_code}' "$url" 2>/dev/null || true
+}
+
 newest_series() {
   local vendor="$1"
   find "$VENDOR_DIR" -maxdepth 1 -type f -printf '%f\n' |
@@ -116,8 +124,7 @@ transient=0
 for entry in "${AUTOVIRT_REPOS[@]/#/live:}" "${AUTOVIRT_GONE[@]/#/gone:}"; do
   list=${entry%%:*}
   fork=${entry#*:}
-  code=$(curl -s -o "$TMP/body.json" -w '%{http_code}' \
-    "https://api.github.com/repos/${fork}/AutoVirt/contents/patches/QEMU" 2>/dev/null || true)
+  code=$(fetch_code "$TMP/body.json" "https://api.github.com/repos/${fork}/AutoVirt/contents/patches/QEMU")
   case "$(watch_verdict "$list" "${code:-000}")" in
   live) ;;
   returned) returned_forks+=("$fork") ;;
@@ -139,8 +146,7 @@ for entry in "${AUTOVIRT_REPOS[@]/#/live:}" "${AUTOVIRT_GONE[@]/#/gone:}"; do
   jq -r '.[].name' "$TMP/body.json" |
     sed -n 's/^\(AMD\|Intel\)-v\([0-9][0-9.]*\)\.patch$/\1 \2/p' |
     while read -r vendor v; do echo "$vendor $v $fork"; done >>"$TMP/cands"
-  edk2_code=$(curl -s -o "$TMP/edk2.json" -w '%{http_code}' \
-    "https://api.github.com/repos/${fork}/AutoVirt/contents/patches/EDK2" 2>/dev/null || true)
+  edk2_code=$(fetch_code "$TMP/edk2.json" "https://api.github.com/repos/${fork}/AutoVirt/contents/patches/EDK2")
   case "${edk2_code:-000}" in
   200)
     jq -r '.[].name' "$TMP/edk2.json" |
@@ -242,7 +248,7 @@ fi
 CURRENT_BT=$(jq -r '.betterTiming.rev' version.json)
 LATEST_BT=""
 BT_URL='https://api.github.com/repos/SamuelTulach/BetterTiming/commits/master'
-bt_code=$(curl -s -o "$TMP/bettertiming.json" -w '%{http_code}' "$BT_URL" 2>/dev/null || true)
+bt_code=$(fetch_code "$TMP/bettertiming.json" "$BT_URL")
 case "$bt_code" in
 200) LATEST_BT=$(jq -r '.sha' "$TMP/bettertiming.json") ;;
 404)
@@ -257,7 +263,7 @@ case "$bt_code" in
 esac
 
 QEMU_KVM_URL='https://raw.githubusercontent.com/qemu/qemu/master/target/arm/kvm.c'
-kvm_code=$(curl -s -o "$TMP/kvm.c" -w '%{http_code}' "$QEMU_KVM_URL" 2>/dev/null || true)
+kvm_code=$(fetch_code "$TMP/kvm.c" "$QEMU_KVM_URL")
 case "$kvm_code" in
 200) ;;
 404)
@@ -273,7 +279,7 @@ esac
 CURRENT_VN=$(jq -r '.vfioNative.rev' version.json)
 LATEST_VN=""
 VN_URL='https://git.archworks.co/api/v1/repos/sandwich/vfio-native/branches/main'
-vn_code=$(curl -s -o "$TMP/vfio-native.json" -w '%{http_code}' "$VN_URL" 2>/dev/null || true)
+vn_code=$(fetch_code "$TMP/vfio-native.json" "$VN_URL")
 case "$vn_code" in
 200) LATEST_VN=$(jq -r '.commit.id' "$TMP/vfio-native.json") ;;
 404)
@@ -289,7 +295,7 @@ esac
 CURRENT_AV=$(jq -r '.autovirt.rev' version.json)
 AV_COMPARE_URL="https://api.github.com/repos/Scrut1ny/AutoVirt/compare/${CURRENT_AV}...HEAD"
 av_changed=""
-av_code=$(curl -sL -o "$TMP/autovirt-compare.json" -w '%{http_code}' "$AV_COMPARE_URL" 2>/dev/null || true)
+av_code=$(fetch_code "$TMP/autovirt-compare.json" "$AV_COMPARE_URL")
 case "$av_code" in
 200) av_changed=$(jq -r '[.files[] | select(.filename | startswith("patches/")) | select(.filename != "patches/README.md") | .filename] | join(" ")' "$TMP/autovirt-compare.json") ;;
 404)
@@ -305,7 +311,7 @@ esac
 declare -A AV_PRS=([173]="the duplicate ACPI name fix" [174]="the QEMU 11.1 port")
 av_settled=()
 for pr in "${!AV_PRS[@]}"; do
-  pr_code=$(curl -sL -o "$TMP/pr-${pr}.json" -w '%{http_code}' "https://api.github.com/repos/Scrut1ny/AutoVirt/pulls/${pr}" 2>/dev/null || true)
+  pr_code=$(fetch_code "$TMP/pr-${pr}.json" "https://api.github.com/repos/Scrut1ny/AutoVirt/pulls/${pr}")
   case "$pr_code" in
   200)
     if [ "$(jq -r '.state' "$TMP/pr-${pr}.json")" != open ]; then
@@ -326,7 +332,7 @@ done
 CURRENT_VMAWARE=$(jq -r '.vmaware.version' version.json)
 LATEST_VMAWARE=""
 VMAWARE_URL='https://api.github.com/repos/kernelwernel/VMAware/releases/latest'
-vmaware_code=$(curl -sL -o "$TMP/vmaware.json" -w '%{http_code}' "$VMAWARE_URL" 2>/dev/null || true)
+vmaware_code=$(fetch_code "$TMP/vmaware.json" "$VMAWARE_URL")
 case "$vmaware_code" in
 200) LATEST_VMAWARE=$(jq -r '.tag_name | ltrimstr("v")' "$TMP/vmaware.json") ;;
 404)
@@ -342,7 +348,7 @@ esac
 CURRENT_DBX=$(jq -r '.microsoftDbx.rev' version.json)
 LATEST_DBX=""
 DBX_URL='https://api.github.com/repos/microsoft/secureboot_objects/commits?path=PostSignedObjects/SignedByKEK2023/dbx_x64.efiauth2&per_page=1'
-dbx_code=$(curl -sL -o "$TMP/dbx.json" -w '%{http_code}' "$DBX_URL" 2>/dev/null || true)
+dbx_code=$(fetch_code "$TMP/dbx.json" "$DBX_URL")
 case "$dbx_code" in
 200) LATEST_DBX=$(jq -r '.[0].sha // empty' "$TMP/dbx.json") ;;
 404)
