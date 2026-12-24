@@ -1,6 +1,6 @@
 AutoVirt QEMU and EDK2 stealth patches, vendored.
 
-Origin:    github:Scrut1ny/AutoVirt at e0ce646ac9acae606bb37ce6f5dee16a37dea91b.
+Origin:    github:Scrut1ny/AutoVirt at ce17d97d1c12d2492dfae47aea93ab7c1881606f.
            The upstream GitHub account is not always reachable;
            scripts/update.sh reports when it goes and when it comes back.
 Local:     AMD-v11.1.3.patch and Intel-v11.1.3.patch are this repo's port of
