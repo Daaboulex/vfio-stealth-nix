@@ -187,6 +187,11 @@ nix build -L --impure --expr '(builtins.getFlake (toString ./.)).legacyPackages.
 Every kind of change has the same three parts: the edit, the guard that fails
 when the edit's anchor moves, and a check that reads the result.
 
+A new hardening is an option of its own, so that a user can mix it with the
+others. Add it to [tests/option-combinations.nix](../tests/option-combinations.nix),
+or for a kernel patch to [tests/kernel-variants.nix](../tests/kernel-variants.nix),
+which test the options together.
+
 | Change | Edit | Guard | Proof |
 | - | - | - | - |
 | A string or id QEMU shows the guest | [qemu/post-patch.nix](../qemu/post-patch.nix). For an emulated device: its option in [qemu/device-identity-schema.nix](../qemu/device-identity-schema.nix) and its value in [qemu/device-identities.nix](../qemu/device-identities.nix). Otherwise: an option passed through [qemu/package.nix](../qemu/package.nix), or for SMBIOS through `qemuArgs` in [lib.nix](../lib.nix) | `landed`, `gone` or `exactly_one` next to the edit, and a guard with its own test value in [tests/sed-contract-qemu.nix](../tests/sed-contract-qemu.nix) | a comparison in [verify/boot.py](../verify/boot.py) |
@@ -196,6 +201,7 @@ when the edit's anchor moves, and a check that reads the result.
 | A domain or host option | [module.nix](../module.nix), rendered in [domain.nix](../domain.nix) or the host layer | a type, and an assertion for each refused combination | a refusal case in [tests/module-assertions.nix](../tests/module-assertions.nix); a new value of a switch gets a setting in [tests/option-combinations.nix](../tests/option-combinations.nix) |
 | A third-party source | vendor it with a README that names its origin, commit and licence, and pin it in [version.json](../version.json) | a watch in [scripts/update.sh](../scripts/update.sh) that exits 1 with what to do when the source moves, and exits 2 when a fetch fails | run the script with the pin moved back |
 | A new VMAware detection | the fix where it belongs; or, when it stays, its name in [verify/vmaware-expected.json](../verify/vmaware-expected.json) or [verify/vmaware-expected-windows.json](../verify/vmaware-expected-windows.json) | `vmaware-docs` names each page that must explain it, or that still explains one the lists dropped | its entry leaves the lists once the fix lands |
+| A vector you call covered | a row in [COMPATIBILITY.md](COMPATIBILITY.md#detection-vectors-covered) | | first look the vector up in VMAware, the reference, and in [al-khaser](https://github.com/ayoubfaouzi/al-khaser), a second list that no check here runs |
 | A new limit, or a limit that changes | a row in [COMPATIBILITY.md](COMPATIBILITY.md#known-limitations) with what it costs and why | | its "Shown by" cell names the check or run that proves it, or the code that makes it so; a row nothing proves starts with "Open:" |
 | A failure that users hit and no check catches | its cause fixed in the code where possible | | a row in [TROUBLESHOOTING.md](TROUBLESHOOTING.md) with what they see, why, and the fix |
 | Any option text | its `description` in [module.nix](../module.nix) | `std-option-reference` fails while [OPTIONS.md](OPTIONS.md) differs | `nix run .#std-write-option-reference` rewrites it |
@@ -350,9 +356,36 @@ cache tables from the cache options.
 - A patch that does not apply with zero fuzz: the AutoVirt patch no longer fits that source, because of a new QEMU release or a new nixpkgs patch. [qemu/acpi-pci-names.patch](../qemu/acpi-pci-names.patch) also fails when the AutoVirt patch changes the naming code that it edits.
 - `kernel-postpatch-fits-*`: the log of the failing combination names the edit and the anchor. Re-aim it in [kernel/](../kernel). If a caller's kernel build fails inside `kernelPostPatch`, it prints the same message for its own kernel.
 - `kernel-kvm-compiles-*`: the scripts apply, but the C code around them changed. The log ends with the compiler's last lines.
-- `boot-smoke`: the exception names the vector or the device. A guest with no console output at all is a firmware hang. The chipset edits in QEMU and OVMF must agree.
+- `boot-smoke`: the exception names the vector or the device. A guest with no console output at all is a firmware hang. The chipset edits in QEMU and OVMF must agree. [Find where OVMF hangs](#find-where-ovmf-hangs) shows how to name the function it stopped in.
 - `domain-render`: the message names the domain and the element that differs. A schema failure names the line of the rendered XML.
 - `qemu-hook`: the message names the VM and the refusal it expected. The hook's own output is printed above it.
 - `boot-matrix`: the log names the case and what its guest reported. A failed build leaves no `result`. Build it again with `--keep-failed`, and read `vms/<case>/attempt-<n>/` in the kept build directory. It holds the serial log, the QEMU command line and the QEMU log.
 - `libvirt-firmware`: either libvirt offers a firmware other than `ovmf-stealth`, so `packages.libvirtQemu` no longer carries only its descriptors; or the declared VM fails a host check that the log names.
 - An evaluation error about a ceiling, a floor or a tarball hash comes from [lib/select-qemu-base.nix](../lib/select-qemu-base.nix). An error about a missing patch for a QEMU series comes from [lib/autovirt-patches.nix](../lib/autovirt-patches.nix).
+
+### Find where OVMF hangs
+
+A firmware that hangs early prints nothing, so read the place from the VM
+itself. Run the VM under libvirt, leave it hanging, and print its registers,
+then its stack at the RSP they show. The `0x` is needed, because the monitor
+reads a number with leading zeros as octal:
+
+```sh
+virsh -c qemu:///system qemu-monitor-command <name> --hmp 'info registers'
+virsh -c qemu:///system qemu-monitor-command <name> --hmp 'xp/32gx 0x<RSP>'
+```
+
+RIP is where the firmware stands, and the stack holds the return addresses of
+its callers. To turn an address into a line of source, build `packages.ovmf`
+from the host's configuration, so that it is the firmware the VM runs. In the
+result, `Ovmf.map` gives the base address of each SEC and PEI module, and `X64/`
+holds a `.debug` file for each. Take the module with the highest base below the
+address, subtract that base, and look up the rest, here in PlatformPei:
+
+```sh
+addr2line -f -i -e result/X64/PlatformPei.debug 0x<address minus base>
+```
+
+It prints the function and its source line first. The build links with LTO,
+which inlines callers into `_ModuleEntryPoint`, and `-i` lists each of them
+below. The map has no DXE drivers, because OVMF picks their addresses at boot.

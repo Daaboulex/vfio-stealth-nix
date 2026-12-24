@@ -40,6 +40,11 @@ guest                        Windows, or bootCheck's probe guests
 | Host layer | VFIO modules, kernel parameters, udev rules, and the libvirt QEMU hook. At VM start and stop the hook binds GPUs, allocates huge pages, unmounts disks and isolates CPUs | [host/](../host), `host`, `hugepages`, `kvmfr`, `evdev`, `pinning` in [module.nix](../module.nix) |
 | Guest checks | Report, from inside a guest, which detection vectors still fire | [verify/](../verify), [detect/](../detect), [guest/](../guest) |
 
+## Generic parts live here, a host's values do not
+
+- Every VFIO and stealth part that is not bound to one host lives in this module. A host's own configuration holds only that host's values.
+- What NixVirt or libvirt already does is not done again, neither here nor in a host's configuration.
+
 ## QEMU and OVMF are one pair, picked by cpuVendor
 
 - AutoVirt ships one QEMU patch and one EDK2 patch for each CPU vendor. Both patches change the same chipset and PCI identity, one from each side.

@@ -21,3 +21,6 @@ Instructions for AI assistants. CONTRIBUTING.md applies to you as well; read it 
   no check catches.
 
 ## This project
+
+- Before calling a Windows VM hung, look at its screen and at what it is doing. It may be short of
+  resources, still installing, or running security or repair work in the background.
