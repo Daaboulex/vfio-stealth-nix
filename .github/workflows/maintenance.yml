@@ -26,3 +26,10 @@ jobs:
     uses: Daaboulex/nix-packaging-standard/.github/workflows/package-maintenance.yml@release
     with:
       cadence: ${{ vars.MAINTENANCE_CADENCE || 'weekly' }}
+
+  caches:
+    needs: maintenance
+    if: ${{ !cancelled() && needs.maintenance.outputs.run == 'yes' }}
+    permissions:
+      actions: write
+    uses: Daaboulex/nix-packaging-standard/.github/workflows/package-caches.yml@release
