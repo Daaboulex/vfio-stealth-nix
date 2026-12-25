@@ -1184,7 +1184,7 @@ VirtIO drivers left behind.
 
 ### Read a VMAware result
 
-[VMAware](https://github.com/kernelwernel/VMAware) is the detection tool this
+[VMAware](https://github.com/NotRequiem/VMAware) is the detection tool this
 project measures itself against. Each technique it reports names one thing it
 found, and most of them go away with a setting. This table gives the reason
 for each and the setting that removes it:

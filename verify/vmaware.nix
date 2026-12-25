@@ -15,7 +15,7 @@ stdenv.mkDerivation (
     inherit (pin) version;
 
     src = fetchFromGitHub {
-      owner = "kernelwernel";
+      owner = "NotRequiem";
       repo = "VMAware";
       tag = "v${finalAttrs.version}";
       inherit (pin) hash;
@@ -30,7 +30,7 @@ stdenv.mkDerivation (
 
     meta = {
       description = "VM detection library and its command line tool, run only inside the boot probe guest and the Windows evidence guest";
-      homepage = "https://github.com/kernelwernel/VMAware";
+      homepage = "https://github.com/NotRequiem/VMAware";
       license = lib.licenses.mit;
       platforms = lib.platforms.linux ++ lib.platforms.windows;
       mainProgram = "vmaware";

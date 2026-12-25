@@ -55,7 +55,7 @@ explains why the parts are built the way they are.
 
 ## VMAware in the probe
 
-[VMAware](https://github.com/kernelwernel/VMAware)'s command line tool runs in
+[VMAware](https://github.com/NotRequiem/VMAware)'s command line tool runs in
 the probe initrd only. Its dmidecode and dmesg techniques look for those tools
 at FHS paths and run them through `/bin/sh`, so the probe links them there;
 `systemd-detect-virt` is linked at `/usr/bin`, where its SYSTEMD technique

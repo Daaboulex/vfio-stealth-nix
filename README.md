@@ -92,7 +92,7 @@ The full list, with the reasons, is in
 - [BetterTiming](https://github.com/SamuelTulach/BetterTiming) by Samuel Tulach: the idea behind the timing patch.
 - AutoVirt, under its former name Hypervisor-Phantom: the CPUID leaf 0 fast path.
 - [NixVirt](https://github.com/AshleyYakeley/NixVirt) by Ashley Yakeley: the libvirt domains.
-- [VMAware](https://github.com/kernelwernel/VMAware): the detection reference.
+- [VMAware](https://github.com/NotRequiem/VMAware): the detection reference.
 
 ## License
 

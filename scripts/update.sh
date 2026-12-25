@@ -331,7 +331,7 @@ for pr in "${!AV_PRS[@]}"; do
 done
 CURRENT_VMAWARE=$(jq -r '.vmaware.version' version.json)
 LATEST_VMAWARE=""
-VMAWARE_URL='https://api.github.com/repos/kernelwernel/VMAware/releases/latest'
+VMAWARE_URL='https://api.github.com/repos/NotRequiem/VMAware/releases/latest'
 vmaware_code=$(fetch_code "$TMP/vmaware.json" "$VMAWARE_URL")
 case "$vmaware_code" in
 200) LATEST_VMAWARE=$(jq -r '.tag_name | ltrimstr("v")' "$TMP/vmaware.json") ;;
