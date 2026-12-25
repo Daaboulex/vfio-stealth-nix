@@ -18,6 +18,7 @@ SHARE_OF_HOST_MEMORY_KEPT_FREE = 0.25
 DONE = "VFIO-PROBE-DONE"
 REFUSED = "Access Denied"
 NO_OPTION = "No bootable option or device was found"
+CPU_POWER_OPTIONS = ["cpu-pm=on", "x86_64-cpu.aperfmperf=on"]
 MICROSOFT_CERTIFICATES = [
     "Microsoft Windows Production PCA 2011",
     "Windows UEFI CA 2023",
@@ -40,6 +41,8 @@ vmaware_expected = set(
 serial_dir = out / "serial"
 serial_dir.mkdir(parents=True)
 work = pathlib.Path.cwd() / "vms"
+host_cpu = pathlib.Path("/proc/cpuinfo").read_text()
+nested_on_intel = "GenuineIntel" in host_cpu and " hypervisor " in host_cpu
 
 
 def libvirt_argv(case, xml_path):
@@ -76,6 +79,10 @@ def adapt(argv, directory, nvram_path):
             i += 2
             continue
         if token == "-chardev" and value.startswith("socket,id=charmonitor"):
+            i += 2
+            continue
+        # why: under nested KVM on Intel a guest with cpu-pm=on hangs, and the guests started after it stay silent
+        if nested_on_intel and value in CPU_POWER_OPTIONS:
             i += 2
             continue
         if token == "-chardev" and value.startswith("null,id=chrtpm"):
@@ -1006,7 +1013,7 @@ def full_checks(found, mac):
         if 0x40000000 <= k[0] <= 0x400001FF and "KVMKVMKVM" in register_text(*v[1:])
     ]
     need(not kvm_signature, f"the KVM signature is visible at CPUID {kvm_signature}")
-    if config["aperfMperf"]:
+    if config["aperfMperf"] and not nested_on_intel:
         need(
             bool(leaves.get((6, 0), (0, 0, 0, 0))[2] & 1),
             "CPUID.6:ECX APERF/MPERF bit is clear although aperfMperf is on",
@@ -1507,6 +1514,12 @@ def problems_of(case, record, directory):
         found += identity_checks(sections_found, case)
     return found
 
+
+if nested_on_intel:
+    print(
+        "this Intel host is a VM itself: the probes run without cpu-pm, and CPUID 6 APERF and MPERF are not checked",
+        flush=True,
+    )
 
 running = {}
 waiting = list(plan["cases"])

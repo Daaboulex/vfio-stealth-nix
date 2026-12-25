@@ -47,7 +47,7 @@ reads it.
 | DSDT names, `_OSI` | `DRAC` and `GPE0` renamed, and a Windows `_OSI` table added | kept, except GPE0's new name: VMAware reads it as QEMU next to its PNP0A06 id, so it is renamed again. The format string of the `_OSI` loop is fixed so that it builds | `sed-contract-qemu`, the build |
 | PCI interrupt list | more IRQs | kept | none |
 | fw_cfg signatures | DMA signature changed, but the port still answers `QEMU` | port signature corrected to 0xFF bytes, with OVMF changed to match | `boot-matrix` reads the port |
-| CPUID 6 APERF and MPERF | exposed with `cpu-pm` | kept; a domain's `cpuPm` turns cpu-pm on, and `aperfMperf` turns on the bit inside it | `boot-matrix` reads CPUID 6 |
+| CPUID 6 APERF and MPERF | exposed with `cpu-pm` | kept; a domain's `cpuPm` turns cpu-pm on, and `aperfMperf` turns on the bit inside it | `boot-matrix` reads CPUID 6, except on an Intel host that is itself a VM |
 
 ## EDK2
 
