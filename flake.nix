@@ -359,7 +359,8 @@
           packages = lib.mkMerge [
             { inherit stealth-detect; }
             (lib.mkIf x86 {
-              default = pkgs.callPackage ./qemu/package.nix {
+              default = self.packages.${pkgs.stdenv.hostPlatform.system}.qemu-stealth;
+              qemu-stealth = pkgs.callPackage ./qemu/package.nix {
                 inherit (inputs.std.lib) patchAssertions;
                 autovirt = ./vendor/autovirt;
                 cpuVendor = "amd";
