@@ -196,7 +196,15 @@
                   inherit cpuVendor;
                   qemu-stealth = qemu;
                 };
-                boot-smoke = bootSmoke { inherit cpuVendor qemu; };
+                boot-smoke =
+                  let
+                    smoke = bootSmoke { inherit cpuVendor qemu; };
+                  in
+                  pkgs.testers.runNixOSTest {
+                    name = "qemu-stealth-boot-smoke-${cpuVendor}-${qemu.version}";
+                    imports = [ smoke.test ];
+                    inherit (smoke) nodes testScript;
+                  };
               }
             );
           bootCheck =
@@ -229,7 +237,6 @@
           bootSmoke =
             { cpuVendor, qemu }:
             let
-              suffix = lib.optionalString (cpuVendor != "amd") "-${cpuVendor}";
               oemId =
                 let
                   id = lib.strings.trim qemu.acpiOemId;
@@ -239,9 +246,8 @@
                 ) "boot-smoke: the QEMU under test has a blank acpiOemId, so no guest could prove its OEM rewrite";
                 id;
             in
-            pkgs.testers.runNixOSTest {
-              name = "qemu-stealth-boot-smoke${suffix}-${qemu.version}";
-              globalTimeout = 600;
+            {
+              test.globalTimeout = 600;
               nodes.machine =
                 { lib, ... }:
                 {
@@ -481,6 +487,32 @@
                 inherit cpuVendor installed settings;
               };
           };
+
+          std.vm = lib.mkMerge [
+            (lib.mkIf x86 {
+              libvirt-firmware = import ./tests/libvirt-firmware.nix {
+                inherit pkgs;
+                module = self.nixosModules.default;
+                cpuVendor = "amd";
+              };
+              libvirt-firmware-intel = import ./tests/libvirt-firmware.nix {
+                inherit pkgs;
+                module = self.nixosModules.default;
+                cpuVendor = "intel";
+              };
+              boot-smoke = bootSmoke {
+                cpuVendor = "amd";
+                qemu = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+              };
+              boot-smoke-intel = bootSmoke {
+                cpuVendor = "intel";
+                qemu = vendorPackage "intel" "qemu-stealth";
+              };
+            })
+            (lib.mkIf arm {
+              detect-finds-plain-virt = import ./tests/detect-finds-plain-virt.nix { inherit stealth-detect; };
+            })
+          ];
 
           checks = lib.mkMerge [
             {
@@ -815,16 +847,6 @@
                 module = self.nixosModules.default;
               };
 
-              libvirt-firmware = pkgs.callPackage ./tests/libvirt-firmware.nix {
-                module = self.nixosModules.default;
-                cpuVendor = "amd";
-              };
-
-              libvirt-firmware-intel = pkgs.callPackage ./tests/libvirt-firmware.nix {
-                module = self.nixosModules.default;
-                cpuVendor = "intel";
-              };
-
               boot-matrix = bootCheck "amd" { };
               boot-matrix-hidden = bootCheck "amd" { hypervMode = "hidden"; };
               boot-matrix-hidden-nowaet = bootCheck "amd" {
@@ -845,21 +867,6 @@
 
               smbios-cache-associativity = pkgs.callPackage ./tests/smbios-cache-associativity.nix {
                 inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) smbios-stealth-tables;
-              };
-
-              boot-smoke = bootSmoke {
-                cpuVendor = "amd";
-                qemu = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-              };
-              boot-smoke-intel = bootSmoke {
-                cpuVendor = "intel";
-                qemu = vendorPackage "intel" "qemu-stealth";
-              };
-
-            })
-            (lib.mkIf arm {
-              detect-finds-plain-virt = pkgs.callPackage ./tests/detect-finds-plain-virt.nix {
-                inherit stealth-detect;
               };
             })
           ];

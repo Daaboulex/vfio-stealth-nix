@@ -1,12 +1,11 @@
 {
-  testers,
-  writeText,
+  pkgs,
   module,
   cpuVendor,
 }:
 
 let
-  domain = writeText "firmware-probe.xml" ''
+  domain = pkgs.writeText "firmware-probe.xml" ''
     <domain type="qemu">
       <name>firmware-probe</name>
       <memory unit="MiB">256</memory>
@@ -24,9 +23,8 @@ let
     </domain>
   '';
 in
-testers.runNixOSTest {
-  name = "libvirt-firmware-${cpuVendor}";
-  node.pkgsReadOnly = false;
+{
+  test.node.pkgsReadOnly = false;
   nodes.machine = {
     imports = [ module ];
     virtualisation.memorySize = 2048;

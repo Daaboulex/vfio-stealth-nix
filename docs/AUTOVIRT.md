@@ -19,10 +19,10 @@ reads it.
 
 | Part | AutoVirt | Here | Proof |
 | - | - | - | - |
-| Host bridge, LPC, SMBus and AHCI IDs | AMD vendor, FCH device IDs and revisions | reverted to ICH9 | `boot-smoke`, `boot-matrix` read them at 00:00.0 and 00:1f |
-| LPC, SATA and SMBus slot | moved from 0x1f to 0x14 | reverted to 0x1f | `boot-smoke` finds slot 0x14 empty |
+| Host bridge, LPC, SMBus and AHCI IDs | AMD vendor, FCH device IDs and revisions | reverted to ICH9 | `vm-boot-smoke`, `boot-matrix` read them at 00:00.0 and 00:1f |
+| LPC, SATA and SMBus slot | moved from 0x1f to 0x14 | reverted to 0x1f | `vm-boot-smoke` finds slot 0x14 empty |
 | QEMU and Red Hat PCI IDs: VGA, PCI and PCIe bridges, root port, XHCI | CPU vendor's IDs | kept | `boot-matrix`: the firmware drives the VGA card, a virtio disk boots behind a root port, and no device has QEMU's vendor 1b36 or 1234, except in the QXL case |
-| PCI subsystem 1af4:1100 | left as is | corrected to `pciSubsystem` | `boot-smoke`, `boot-matrix`: no device has the Red Hat subsystem vendor |
+| PCI subsystem 1af4:1100 | left as is | corrected to `pciSubsystem` | `vm-boot-smoke`, `boot-matrix`: no device has the Red Hat subsystem vendor |
 | VirtIO vendor 1af4 | left as is | kept, because VirtIO drivers bind to it | none |
 | HD Audio controller | AMD controller | kept | `boot-matrix`: snd_hda_intel drives it and finds the codec |
 | HD Audio codec | Realtek vendor with QEMU's device number, an id that no real codec has | corrected to `hdaCodec`, with `pciSubsystem` as its subsystem | `sed-contract-qemu`, `boot-matrix` reads both |
@@ -34,11 +34,11 @@ reads it.
 | SMBIOS chassis type | left as type 1, Other | corrected to `smbios.chassisType` | `sed-contract-qemu`, `boot-matrix`: VMAware's CTYPE check does not fire |
 | Default header of an `-acpitable` given without one | left as `QEMU` signature, OEM and creator | corrected to an `OEM1` signature, `acpiOem`, and AMI's creator | `sed-contract-qemu` |
 | Device hotplug | off for every device | reverted | `boot-matrix` hot-plugs a USB keyboard |
-| IDE disk and CD | Samsung and Hitachi models, Samsung CD INQUIRY, blank serial | corrected to `disk.*` and one CD identity | `boot-smoke` reads ATA IDENTIFY and SCSI INQUIRY, `boot-matrix` reads the disk's ATA IDENTIFY |
+| IDE disk and CD | Samsung and Hitachi models, Samsung CD INQUIRY, blank serial | corrected to `disk.*` and one CD identity | `vm-boot-smoke` reads ATA IDENTIFY and SCSI INQUIRY, `boot-matrix` reads the disk's ATA IDENTIFY |
 | NVMe model | `NVMe Ctrl` | corrected to `disk.model` | `sed-contract-qemu` |
 | SMBIOS defaults | off, manufacturer `Unknown` | kept; the board strings come from the QEMU arguments | `boot-matrix` boots with SMBIOS emulated |
 | ACPI table header | a compiled-in OEM instead of the machine's `oem-id`, creator `ACPI` | OEM corrected to `acpiOem` | `boot-matrix` reads every table header |
-| ACPI PCI device names | board names instead of `S` and the slot number | kept; the LPC slot names follow the devices to 0x1f, and scopes, notifications and empty slots get the same names | `boot-smoke`, `boot-matrix`: no ACPI error in the guest kernel log |
+| ACPI PCI device names | board names instead of `S` and the slot number | kept; the LPC slot names follow the devices to 0x1f, and scopes, notifications and empty slots get the same names | `vm-boot-smoke`, `boot-matrix`: no ACPI error in the guest kernel log |
 | CPU and memory hotplug in the DSDT | removed, together with the processor objects | kept; processors come back through `acpiProcessors` | `boot-matrix` finds processor devices |
 | fw_cfg ACPI device, debug object | removed | kept | none |
 | WAET | removed | reverted while `acpi.waet` is on, which is the default; stays removed when it is off | `sed-contract-qemu`, `boot-matrix` finds the table, or finds it missing with `acpi.waet` off |

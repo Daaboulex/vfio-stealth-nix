@@ -1,12 +1,8 @@
-{
-  lib,
-  testers,
-  stealth-detect,
-}:
+{ stealth-detect }:
 
-(testers.runNixOSTest {
-  name = "detect-finds-plain-virt";
-  globalTimeout = 1800;
+{
+  emulate = true;
+  test.globalTimeout = 1800;
 
   nodes.machine = {
     environment.systemPackages = [ stealth-detect ];
@@ -49,8 +45,4 @@
     if unmeasured:
         raise Exception(f"this guest exposes no ACPI, so these must report unknown: {sorted(unmeasured)}")
   '';
-}).overrideTestDerivation
-  (old: {
-    # why: the kvm feature blocks scheduling on runners without /dev/kvm; QEMU falls back to TCG
-    requiredSystemFeatures = lib.remove "kvm" (old.requiredSystemFeatures or [ ]);
-  })
+}

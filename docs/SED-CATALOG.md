@@ -42,7 +42,7 @@ not show.
 
 - **Counters:** the AMD vendor that the AMD patch puts next to the ICH9 device IDs, and the revisions that both vendors' patches set.
 - The vendor edits and their checks test that the AMD vendor is absent. On Intel this holds without any edit, by design.
-- **Breaks when:** AutoVirt writes the vendor through a different expression. Then the absence check passes while the AMD vendor is still set. `boot-smoke` reads the IDs inside the guest and catches it.
+- **Breaks when:** AutoVirt writes the vendor through a different expression. Then the absence check passes while the AMD vendor is still set. `vm-boot-smoke` reads the IDs inside the guest and catches it.
 - **Repair:** re-aim the vendor edit at the new expression.
 
 ## qemu/post-patch.nix: IDE drive serial
