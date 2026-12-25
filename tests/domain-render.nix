@@ -428,9 +428,11 @@ let
     (lib.assertMsg (lib.hasInfix "options kvmfr static_size_mb=64" kvmfrSystem.config.boot.extraModprobeConfig) "domain-render: kvmfr.sizeMb did not reach the kvmfr module")
   ];
 in
-assert lib.all lib.id checks;
 runCommand "domain-render"
   {
+    holds =
+      assert lib.all lib.id checks;
+      true;
     nativeBuildInputs = [
       libvirt
       python3

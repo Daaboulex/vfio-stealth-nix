@@ -182,11 +182,16 @@ let
   steps = lib.concatMap stepsOf perDocument;
   parsed = lib.all (block: builtins.seq block.value true) blocks;
 in
-assert parsed;
-assert lib.assertMsg (lib.length snippetFiles == lib.length blocks)
-  "guide-snippets: tests/snippets holds ${toString (lib.length snippetFiles)} files for ${toString (lib.length blocks)} nix blocks; remove the files no block has";
-assert lib.all check steps;
-runCommand "guide-snippets" { } ''
-  echo "guide-snippets: ${toString (lib.length blocks)} nix blocks parse; ${toString (lib.length steps)} module blocks evaluate in document order"
-  touch $out
-''
+runCommand "guide-snippets"
+  {
+    holds =
+      assert parsed;
+      assert lib.assertMsg (lib.length snippetFiles == lib.length blocks)
+        "guide-snippets: tests/snippets holds ${toString (lib.length snippetFiles)} files for ${toString (lib.length blocks)} nix blocks; remove the files no block has";
+      assert lib.all check steps;
+      true;
+  }
+  ''
+    echo "guide-snippets: ${toString (lib.length blocks)} nix blocks parse; ${toString (lib.length steps)} module blocks evaluate in document order"
+    touch $out
+  ''

@@ -183,8 +183,13 @@ let
 
   failed = map (check: check.what) (lib.filter (check: !check.ok) checks);
 in
-assert lib.assertMsg (failed == [ ]) "identity-seed: ${lib.concatStringsSep "; " failed}";
-runCommand "identity-seed" { } ''
-  echo "${toString (lib.length checks)} identity seed checks hold"
-  touch $out
-''
+runCommand "identity-seed"
+  {
+    holds =
+      assert lib.assertMsg (failed == [ ]) "identity-seed: ${lib.concatStringsSep "; " failed}";
+      true;
+  }
+  ''
+    echo "${toString (lib.length checks)} identity seed checks hold"
+    touch $out
+  ''

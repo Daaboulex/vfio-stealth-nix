@@ -49,16 +49,18 @@ let
     config: map (domain: domain.xml) (lib.attrValues config.virtualisation.vfio-stealth.domains)
   ) (lib.attrValues configs);
 in
-assert lib.assertMsg (
-  failed == [ ]
-) "examples fail their assertions: ${lib.concatStringsSep "; " failed}";
-assert lib.assertMsg (warned == [ ])
-  "examples raise module warnings, which a user who copies one would inherit: ${lib.concatStringsSep "; " warned}";
-assert lib.assertMsg (lib.all (config: config.virtualisation.vfio-stealth.domains != { }) (
-  lib.attrValues configs
-)) "an example declares no domain, so its rendering is never validated";
 runCommand "examples"
   {
+    holds =
+      assert lib.assertMsg (
+        failed == [ ]
+      ) "examples fail their assertions: ${lib.concatStringsSep "; " failed}";
+      assert lib.assertMsg (warned == [ ])
+        "examples raise module warnings, which a user who copies one would inherit: ${lib.concatStringsSep "; " warned}";
+      assert lib.assertMsg (lib.all (config: config.virtualisation.vfio-stealth.domains != { }) (
+        lib.attrValues configs
+      )) "an example declares no domain, so its rendering is never validated";
+      true;
     nativeBuildInputs = [
       libvirt
       nix

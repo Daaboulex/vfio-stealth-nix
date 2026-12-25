@@ -689,5 +689,8 @@ let
     ) "module-assertions: devices does not reach the QEMU build")
   ];
 in
-assert lib.all lib.id checks;
-runCommand "module-assertions" { } "touch $out"
+runCommand "module-assertions" {
+  holds =
+    assert lib.all lib.id checks;
+    true;
+} "touch $out"

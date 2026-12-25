@@ -506,16 +506,21 @@ let
     ) results
   );
 in
-assert lib.assertMsg (warned == [ ])
-  "option-combinations: accepted combinations warn although every identity placeholder is replaced: ${
-    lib.concatMapStringsSep "; " (result: "${result.name}: ${builtins.toJSON result.warnings}") warned
-  }";
-assert lib.assertMsg (missed == [ ])
-  "option-combinations: no accepted combination holds ${lib.concatStringsSep "; " missed}, so these settings are never evaluated together";
-runCommand "option-combinations" { } ''
-  cat ${report}
-  echo "option-combinations: ${toString (lib.length results)} combinations, ${toString (lib.length accepted)} accepted and ${
-    toString (lib.length results - lib.length accepted)
-  } refused; the accepted ones hold all ${toString (lib.length (lib.attrNames allPairs))} value pairs that host.enable's dependencies allow"
-  touch $out
-''
+runCommand "option-combinations"
+  {
+    holds =
+      assert lib.assertMsg (warned == [ ])
+        "option-combinations: accepted combinations warn although every identity placeholder is replaced: ${
+          lib.concatMapStringsSep "; " (result: "${result.name}: ${builtins.toJSON result.warnings}") warned
+        }";
+      assert lib.assertMsg (missed == [ ])
+        "option-combinations: no accepted combination holds ${lib.concatStringsSep "; " missed}, so these settings are never evaluated together";
+      true;
+  }
+  ''
+    cat ${report}
+    echo "option-combinations: ${toString (lib.length results)} combinations, ${toString (lib.length accepted)} accepted and ${
+      toString (lib.length results - lib.length accepted)
+    } refused; the accepted ones hold all ${toString (lib.length (lib.attrNames allPairs))} value pairs that host.enable's dependencies allow"
+    touch $out
+  ''
