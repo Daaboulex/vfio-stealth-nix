@@ -1378,6 +1378,7 @@ in
 
         boot.kernelParams = [
           "processor.max_cstate=${toString cfg.kernelParams.maxCState}"
+          # why: Windows faults on its HWCR write during boot unless KVM ignores the MSRs it does not handle
           "kvm.ignore_msrs=1"
           "kvm.report_ignored_msrs=0"
         ]
