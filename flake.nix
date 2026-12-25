@@ -29,6 +29,7 @@
   outputs =
     inputs@{ flake-parts, self, ... }:
     let
+      nixvirtModule = inputs.nixpkgs.lib.setDefaultModuleLocation "${inputs.nixvirt}/modules.nix" inputs.nixvirt.nixosModules.default;
       stealthModule = import ./module.nix {
         inherit (inputs) nixvirt;
         inherit (inputs.std.lib) patchAssertions;
@@ -81,7 +82,7 @@
         default = {
           _class = "nixos";
           imports = [
-            inputs.nixvirt.nixosModules.default
+            nixvirtModule
             stealthModule
           ];
         };
@@ -93,6 +94,21 @@
         { lib, pkgs, ... }:
         let
           x86 = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+          hypervFeatures = lib.genAttrs [
+            "vapic"
+            "relaxed"
+            "spinlocks"
+            "frequencies"
+            "vendor_id"
+            "vpindex"
+            "synic"
+            "stimer"
+            "reset"
+            "ipi"
+            "tlbflush"
+            "reenlightenment"
+            "runtime"
+          ] (_: true);
           arm = pkgs.stdenv.hostPlatform.system == "aarch64-linux";
           stealth-detect = pkgs.callPackage ./detect/package.nix { };
           kernelRuntime = pkgs.callPackage ./tests/kernel-runtime.nix {
@@ -495,6 +511,22 @@
                 config.virtualisation.vfio-stealth.smbios.baseBoardSerial = "123456789012345";
                 config.virtualisation.vfio-stealth.disk.serial = "TESTSERIAL0123X";
                 config.virtualisation.vfio-stealth.hypervVendorId = "AuthenticAMD";
+                config.virtualisation.vfio-stealth.hypervFeatures = hypervFeatures;
+                config.virtualisation.vfio-stealth.kernelCapabilities = hypervFeatures;
+                config.virtualisation.vfio-stealth.cpuidPassthrough.pinned = true;
+                config.virtualisation.vfio-stealth.cpuIdentity = {
+                  manufacturer = "Advanced Micro Devices, Inc.";
+                  modelId = "Example CPU 16-Core Processor";
+                  maxSpeed = 5700;
+                  currentSpeed = 4300;
+                  socket = "AM5";
+                  family = 107;
+                  voltageDecivolts = 13;
+                  externalClock = 100;
+                  upgrade = 73;
+                  characteristics = 252;
+                };
+                config.virtualisation.vfio-stealth.pipewireRuntimeDir = "/run/user/1000";
                 config.virtualisation.vfio-stealth.smbios.memory.manufacturer = "G.Skill";
                 config.virtualisation.vfio-stealth.smbios.onboardDevices = [
                   {
@@ -509,6 +541,7 @@
                 config.virtualisation.vfio-stealth.host = {
                   enable = true;
                   acsOverride = "downstream,multifunction";
+                  disableAspm = true;
                   protectedDisks = [
                     "/"
                     "/nix/store"
@@ -614,12 +647,27 @@
                 vmaware = pkgs.callPackage ./verify/vmaware.nix { };
               };
 
+              module-eval-cpuid-passthrough = inputs.std.lib.nixosModuleCheck {
+                inherit (inputs) nixpkgs;
+                inherit (pkgs.stdenv.hostPlatform) system;
+                module = self.nixosModules.default;
+                config.virtualisation.vfio-stealth = {
+                  enable = true;
+                  cpuVendor = "amd";
+                  hypervMode = "hidden";
+                  cpuidPassthrough.enable = true;
+                  kvmPvEnforceCpuid = true;
+                  smbios.manufacturer = "Example Inc.";
+                  smbios.product = "Example Board";
+                };
+              };
+
               module-eval-own-nixvirt = inputs.std.lib.nixosModuleCheck {
                 inherit (inputs) nixpkgs;
                 inherit (pkgs.stdenv.hostPlatform) system;
                 module = {
                   imports = [
-                    inputs.nixvirt.nixosModules.default
+                    nixvirtModule
                     self.nixosModules.vfio-stealth
                   ];
                 };
