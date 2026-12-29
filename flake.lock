@@ -107,6 +107,21 @@
         "type": "github"
       }
     },
+    "jail-nix": {
+      "locked": {
+        "lastModified": 1797799096,
+        "narHash": "sha256-tXIEupsqU8WvrsqpSAULnq6Z+GT84kPxWXkGTBsoT2g=",
+        "ref": "refs/heads/main",
+        "rev": "5e2e48e5217ded4e2ca139f9669731c391dabac6",
+        "revCount": 130,
+        "type": "git",
+        "url": "https://git.sr.ht/~alexdavid/jail.nix"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.sr.ht/~alexdavid/jail.nix"
+      }
+    },
     "nix-cachyos-kernel": {
       "inputs": {
         "flake-compat": "flake-compat_2",
@@ -226,16 +241,17 @@
         "git-hooks": [
           "git-hooks"
         ],
+        "jail-nix": "jail-nix",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798197492,
-        "narHash": "sha256-kt+kYeJtICRksUxSnVgj2D+1HX6xii9dZjsUgIpGrms=",
+        "lastModified": 1798535010,
+        "narHash": "sha256-TMD3x71xg1757bc5rVeqE2zZn+SeXXankmTMuVFEYcE=",
         "owner": "Daaboulex",
         "repo": "nix-packaging-standard",
-        "rev": "c391856312ab111bcf8f4d45217939d75e53e28c",
+        "rev": "98c479e16c5e7c73ee722480ab850dc60d0405a9",
         "type": "github"
       },
       "original": {
