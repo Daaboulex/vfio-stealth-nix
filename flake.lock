@@ -247,11 +247,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798602067,
-        "narHash": "sha256-8/rqWMBtcqg11wtCmKh8uVsdVeWYm3RNoI5f6AahFiA=",
+        "lastModified": 1798614789,
+        "narHash": "sha256-Doh+wfaORyTz9n0oZHXNEc5E/KrMEHNn6jVOe0i3X7w=",
         "owner": "Daaboulex",
         "repo": "nix-packaging-standard",
-        "rev": "b5c5435c80cbbdeaf1a9213a9069d3450bdd9a2b",
+        "rev": "96ec7a68d363b1a0928d2517c73d3841e6dc9af8",
         "type": "github"
       },
       "original": {
