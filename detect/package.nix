@@ -26,6 +26,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Report, per vector, whether a Linux guest can tell it is virtualized";
+    homepage = "https://github.com/Daaboulex/vfio-stealth-nix";
     license = lib.licenses.gpl2Only;
     platforms = lib.platforms.linux;
     mainProgram = "stealth-detect";

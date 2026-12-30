@@ -48,6 +48,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "ACPI SSDT tables for VM hardware emulation (emulated EC, fan, thermal zone, battery)";
+    homepage = "https://github.com/Daaboulex/vfio-stealth-nix";
     license = lib.licenses.gpl2Only;
     platforms = [ "x86_64-linux" ];
   };

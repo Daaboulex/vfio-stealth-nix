@@ -26,6 +26,7 @@ runCommand "smbios-stealth-tables"
 
     meta = {
       description = "Raw SMBIOS binary tables for VM hardware emulation (cache, voltage, cooling, thermal, current)";
+      homepage = "https://github.com/Daaboulex/vfio-stealth-nix";
       license = lib.licenses.gpl2Only;
       platforms = [ "x86_64-linux" ];
     };

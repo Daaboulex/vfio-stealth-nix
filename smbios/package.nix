@@ -35,6 +35,7 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Dump the host's SMBIOS tables and write them as the per-structure files QEMU's -smbios file= accepts";
+    homepage = "https://github.com/Daaboulex/vfio-stealth-nix";
     license = lib.licenses.gpl2Only;
     inherit (dmidecode.meta) platforms;
     mainProgram = "smbios-extract";
