@@ -41,6 +41,7 @@ Open an issue with the bug, request or task form.
   one short file in `docs/`.
 - A fix names the cause it removes. When a later fix names another cause for the same failure, the
   earlier fix comes out in that change unless it is proven on its own. Unmeasured is not proven.
+- A package is fully self-contained and packages all features of its program.
 - A package fixes all its warnings, at build and at run time; one only upstream can fix is traced
   to the upstream fix and named in the design notes.
 - What differs from one delivery, machine or target to the next is declared once as data, or read

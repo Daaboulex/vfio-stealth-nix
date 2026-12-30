@@ -12,7 +12,6 @@ result-*
 # git-hooks.nix generated config (a /nix/store symlink — never commit)
 .pre-commit-config.yaml
 
-# AI agent artifacts — never tracked (also enforced by the no-ai-files CI gate)
 CLAUDE.md
 GEMINI.md
 .claude/
