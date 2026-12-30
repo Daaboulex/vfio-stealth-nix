@@ -140,6 +140,11 @@ let
 
   soundVms = lib.attrNames (lib.filterAttrs (_: domain: domain.sound != null) cfg.domains);
 
+  looksThroughSharedFile =
+    !cfg.kvmfr.enable && lib.any (domain: domain.lookingGlass) (lib.attrValues cfg.domains);
+
+  qemuGroup = if config.virtualisation.libvirtd.qemu.runAsRoot then "root" else "qemu-libvirtd";
+
   evdevPaths =
     lib.optional (cfg.evdev.keyboard != null) cfg.evdev.keyboard
     ++ cfg.evdev.extraKeyboards
@@ -994,7 +999,7 @@ in
       type = lib.types.nullOr (lib.types.passwdEntry lib.types.str);
       default = null;
       example = "alice";
-      description = "The user who runs the Looking Glass client. With kvmfr.enable, /dev/kvmfr0 belongs to this user, so the client opens it without root. A VM's sound plays through this user's PipeWire.";
+      description = "The user who runs the Looking Glass client. /dev/kvmfr0 with kvmfr.enable, and /dev/shm/looking-glass without it, belong to this user, so the client opens them without root. A VM's sound plays through this user's PipeWire.";
     };
 
     pipewireRuntimeDir = lib.mkOption {
@@ -1257,6 +1262,10 @@ in
               message = "virtualisation.vfio-stealth.kvmfr: the device needs sizeMb for its size and user for its owner, the user who runs the Looking Glass client";
             }
             {
+              assertion = !looksThroughSharedFile || cfg.user != null;
+              message = "virtualisation.vfio-stealth.user: a domain with lookingGlass shares its screen through /dev/shm/looking-glass, which has to belong to the user who runs the Looking Glass client";
+            }
+            {
               assertion = cfg.hugepages.count == null || cfg.hugepages.atBoot;
               message = "virtualisation.vfio-stealth.hugepages.count: only atBoot reserves a pool of that size; without it each domain allocates its own memory's pages, so count would be ignored";
             }
@@ -1481,6 +1490,11 @@ in
             );
       }
 
+      (lib.mkIf (looksThroughSharedFile && cfg.user != null) {
+        # why: QEMU makes a missing file as its own user and for its own user, and the client writes to it too
+        systemd.tmpfiles.rules = [ "f /dev/shm/looking-glass 0660 ${cfg.user} ${qemuGroup} -" ];
+      })
+
       (lib.mkIf cfg.tools.enable {
         environment.systemPackages = [
           (pkgs.callPackage ./host/gpus.nix { })
@@ -1538,7 +1552,7 @@ in
 
         services.udev.extraRules =
           lib.optionalString cfg.kvmfr.enable ''
-            SUBSYSTEM=="kvmfr", OWNER="${cfg.user}", GROUP="kvm", MODE="0660"
+            SUBSYSTEM=="kvmfr", OWNER="${cfg.user}", GROUP="${qemuGroup}", MODE="0660"
           ''
           + lib.optionalString (evdevPaths != [ ]) ''
             SUBSYSTEM=="misc", KERNEL=="uinput", MODE="0660", GROUP="input"

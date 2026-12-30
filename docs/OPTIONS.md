@@ -1710,6 +1710,6 @@ Type: `string matching the pattern ^[^"]+$`. Default: `smbios.product`.
 
 ### `virtualisation.vfio-stealth.user`
 
-The user who runs the Looking Glass client. With kvmfr.enable, /dev/kvmfr0 belongs to this user, so the client opens it without root. A VM's sound plays through this user's PipeWire.
+The user who runs the Looking Glass client. /dev/kvmfr0 with kvmfr.enable, and /dev/shm/looking-glass without it, belong to this user, so the client opens them without root. A VM's sound plays through this user's PipeWire.
 
 Type: `null or (string, not containing newlines or colons)`. Default: `null`. Example: `"alice"`.

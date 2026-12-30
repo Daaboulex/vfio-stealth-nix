@@ -301,6 +301,18 @@ let
     (refuses "lookingGlass with no shared memory size" (withVm {
       lookingGlass = true;
     }) "lookingGlass: the shared memory has no size")
+    (refuses "lookingGlass on a shared file that belongs to nobody" (
+      withVm { lookingGlass = true; } // { lookingGlass.shmemSizeMb = 64; }
+    ) "which has to belong to the user who runs the Looking Glass client")
+    (lib.assertMsg (lib.elem "f /dev/shm/looking-glass 0660 alice root -"
+      (evaluate (
+        withVm { lookingGlass = true; }
+        // {
+          user = "alice";
+          lookingGlass.shmemSizeMb = 64;
+        }
+      )).systemd.tmpfiles.rules
+    ) "module-assertions: the shared file of Looking Glass is not made for its client and for QEMU")
     (refuses "pinning with fewer CPUs than vCPUs" (pinnedVm [
       2
       3
