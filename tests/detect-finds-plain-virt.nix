@@ -10,8 +10,9 @@
 
   testScript = ''
     import json
+    from datetime import timedelta
 
-    machine.wait_for_unit("multi-user.target", timeout=900)
+    machine.wait_for_unit("multi-user.target", timeout=timedelta(minutes=15))
 
     status, out = machine.execute("stealth-detect --json")
     print(out)
