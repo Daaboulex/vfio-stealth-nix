@@ -289,7 +289,7 @@ fail. Build `sed-contract-edk2`, `sed-contract-edk2-intel`,
 
 ### Adopt a vfio-native patch
 
-[vendor/vfio-native](../vendor/vfio-native) is an unchanged copy of
+[vendor/vfio-native](../vendor/vfio-native) is a copy of
 [vfio-native](https://git.archworks.co/sandwich/vfio-native)'s KVM patches.
 They are applied before this repository's own kernel scripts:
 [kernel/instruction-fixes.nix](../kernel/instruction-fixes.nix) applies 0002
@@ -299,6 +299,12 @@ applies 0001 and 0004, and
 applies EXPERIMENTAL-0006. Compare its `patches/kvm`, copy what changed, build
 the kernel checks and the kernel-runtime sets, then set `.vfioNative.rev` in
 [version.json](../version.json).
+
+When a kernel moves past the anchor of a patch, the original stays as it is
+for the older kernels. A copy re-aimed for the new kernel goes beside it, named
+after that kernel, and the script picks it by a line only that kernel's source
+has. EXPERIMENTAL-0006 has such a copy for Linux 7.4. Make a change to the
+original in its copy too.
 
 The kernel-runtime sets prove 0001 to 0003 from a guest program. The ICEBP fix
 in 0004 shows only when the #DB faults are delivered, and no guest program can
